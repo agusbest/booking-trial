@@ -370,70 +370,78 @@
 
         document.querySelectorAll('.book-button').forEach(button => {
 
-            button.addEventListener('click', async function() {
+    button.addEventListener('click', async function() {
 
-                if (!parentSelect.value || !studentSelect.value) {
-                    alert('Please select a parent and child first.');
-                    return;
-                }
+        if (!parentSelect.value || !studentSelect.value) {
+            alert('Please select a parent and child first.');
+            return;
+        }
 
-                const trialClassId = this.dataset.classId;
+        const parentId = Number(parentSelect.value);
+        const studentId = Number(studentSelect.value);
+        const trialClassId = Number(this.dataset.classId);
 
-                setLoading(true);
-
-                try {
-
-                    const response = await fetch('/api/bookings', {
-                        method: 'POST',
-
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Accept': 'application/json',
-                        },
-
-                        body: JSON.stringify({
-                            parent_user_id: parentSelect.value,
-                            student_id: studentSelect.value,
-                            trial_class_id: trialClassId,
-                        }),
-                    });
-
-                    const data = await response.json();
-
-                    if (!response.ok) {
-                        throw new Error(
-                            data.message || 'Unable to create booking.'
-                        );
-                    }
-
-                    currentBookingId = data.data.id;
-
-                    bookingTitle.textContent =
-                        `Booking #${currentBookingId}`;
-
-                    setStatus(data.data.status);
-
-                    updatePaymentButtons(data.data.status);
-
-                    resultMessage.classList.add('hidden');
-
-                    bookingPanel.classList.remove('hidden');
-
-                    bookingPanel.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'center',
-                    });
-
-                } catch (error) {
-
-                    alert(error.message);
-
-                } finally {
-
-                    setLoading(false);
-                }
-            });
+        console.log({
+            parent_user_id: parentId,
+            student_id: studentId,
+            trial_class_id: trialClassId,
         });
+
+        setLoading(true);
+
+        try {
+
+            const response = await fetch('/api/bookings', {
+                method: 'POST',
+
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                },
+
+                body: JSON.stringify({
+                    parent_user_id: parentId,
+                    student_id: studentId,
+                    trial_class_id: trialClassId,
+                }),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || 'Unable to create booking.'
+                );
+            }
+
+            currentBookingId = data.data.id;
+
+            bookingTitle.textContent =
+                `Booking #${currentBookingId}`;
+
+            setStatus(data.data.status);
+
+            updatePaymentButtons(data.data.status);
+
+            resultMessage.classList.add('hidden');
+
+            bookingPanel.classList.remove('hidden');
+
+            bookingPanel.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center',
+            });
+
+        } catch (error) {
+
+            alert(error.message);
+
+        } finally {
+
+            setLoading(false);
+        }
+    });
+});
 
 
         async function processPayment(success) {
